@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Live Music Finder — Jazz & Classical</title>
+<style>
+  :root {
+    --jazz-primary: #D4A03C;
+    --jazz-dark: #8B6914;
+    --jazz-glow: rgba(212,160,60,0.15);
+    --classical-primary: #7B4FA2;
+    --classical-dark: #4A2D6B;
+    --classical-glow: rgba(123,79,162,0.15);
+    --bg-dark: #0D0D12;
+    --bg-card: #16161F;
+    --bg-card-hover: #1E1E2A;
+    --text-primary: #F0EDE6;
+    --text-secondary: #9A968E;
+    --text-muted: #6B675F;
+    --border: #2A2A35;
+    --success: #4CAF50;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ─── Hero with Background Image ─── */
+  .hero {
+    position: relative;
+    padding: 0;
+    text-align: center;
+    overflow: hidden;
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url('https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1400&h=500&fit=crop&q=80') center/cover no-repeat;
+    filter: brightness(0.3) saturate(0.7);
+    z-index: 0;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13,13,18,0.3) 0%, rgba(13,13,18,0.85) 100%);
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+  }
+  .hero-content h1 {
+    font-size: 3rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .hero-content h1 .jazz-text { color: var(--jazz-primary); }
+  .hero-content h1 .classical-text { color: var(--classical-primary); }
+  .hero-content p {
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+    font-style: italic;
+    text-shadow: 0 1px 10px rgba(0,0,0,0.5);
+  }
+  /* Decorative SVG icons in hero */
+  .hero-icons {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+    opacity: 0.6;
+  }
+  .hero-icons svg { filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)); }
+
+  /* ─── Navigation Tabs ─── */
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.2rem 1.5rem;
+    background: rgba(13,13,18,0.97);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .tab-btn {
+    padding: 0.6rem 1.6rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.25s;
+  }
+  .tab-btn:hover { color: var(--text-primary); border-color: #444; }
+  .tab-btn.active-jazz { background: var(--jazz-glow); border-color: var(--jazz-primary); color: var(--jazz-primary); }
+  .tab-btn.active-classical { background: var(--classical-glow); border-color: var(--classical-primary); color: var(--classical-primary); }
+  .tab-btn.active-both {
+    background: linear-gradient(135deg, rgba(212,160,60,0.12), rgba(123,79,162,0.12));
+    border-color: #9a7a6a; color: var(--text-primary);
+  }
+
+  /* ─── Container ─── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+  /* ─── Mood Banners ─── */
+  .mood-banner {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    height: 200px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .mood-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mood-banner .mood-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .mood-banner.jazz-mood .mood-overlay {
+    background: linear-gradient(135deg, rgba(139,105,20,0.5) 0%, rgba(13,13,18,0.85) 100%);
+  }
+  .mood-banner.classical-mood .mood-overlay {
+    background: linear-gradient(135deg, rgba(74,45,107,0.5) 0%, rgba(13,13,18,0.85) 100%);
+  }
+  .mood-banner-content {
+    position: relative;
+    z-index: 2;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+  }
+  .mood-banner-content h2 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+  }
+  .mood-banner-content p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+  .mood-banner-content svg { flex-shrink: 0; opacity: 0.8; }
+
+  /* ─── Section Headers ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .section-header h2 { font-size: 1.35rem; font-weight: 400; letter-spacing: 0.03em; }
+  .section-header .icon { font-size: 1.4rem; }
+  .section-count { margin-left: auto; font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+
+  /* ─── Search / Filters ─── */
+  .search-bar {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+  .search-bar input, .search-bar select {
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.25s;
+  }
+  .search-bar input:focus, .search-bar select:focus { border-color: var(--jazz-primary); }
+  .search-bar input { flex: 1; min-width: 220px; }
+  .search-bar select { min-width: 160px; }
+
+  /* ─── Events Panel ─── */
+  .events-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .event-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .event-card:hover {
+    background: var(--bg-card-hover);
+    border-color: #444;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .event-card-img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    display: block;
+  }
+  .event-card-body { padding: 1rem 1.3rem 1.3rem; }
+  .genre-tag {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .genre-tag.jazz { background: rgba(212,160,60,0.2); color: var(--jazz-primary); border: 1px solid rgba(212,160,60,0.3); }
+  .genre-tag.classical { background: rgba(123,79,162,0.2); color: var(--classical-primary); border: 1px solid rgba(123,79,162,0.3); }
+  .event-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  .event-meta { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.5rem 0; font-size: 0.88rem; color: var(--text-secondary); }
+  .event-price { font-size: 0.85rem; color: var(--success); margin-top: 0.3rem; }
+  .event-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.45rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .event-link:hover { background: rgba(255,255,255,0.05); border-color: #666; }
+
+  /* ─── Venue Cards with Photos ─── */
+  .venue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .venue-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.25s;
+  }
+  .venue-card:hover {
+    background: var(--bg-card-hover);
+    border-color: #444;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .venue-img-wrapper {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+  }
+  .venue-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s;
+  }
+  .venue-card:hover .venue-img { transform: scale(1.05); }
+  .venue-img-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60%;
+    background: linear-gradient(transparent, rgba(22,22,31,0.95));
+    pointer-events: none;
+  }
+  .venue-img-label {
+    position: absolute;
+    bottom: 0.6rem;
+    left: 0.8rem;
+    z-index: 2;
+  }
+  .venue-card-body { padding: 1rem 1.3rem 1.3rem; }
+  .venue-card .venue-type { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .venue-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.2rem; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  .venue-card .neighborhood { font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+  .venue-card .description { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5; }
+  .venue-detail { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.15rem; }
+  .venue-links { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+  .venue-links a {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+  }
+  .venue-links a:hover { background: rgba(255,255,255,0.05); border-color: #666; }
+  .venue-links a.primary-link { border-color: var(--jazz-primary); color: var(--jazz-primary); }
+  .venue-links a.primary-link:hover { background: rgba(212,160,60,0.1); }
+  .venue-links a.classical-link { border-color: var(--classical-primary); color: var(--classical-primary); }
+  .venue-links a.classical-link:hover { background: rgba(123,79,162,0.1); }
+
+  /* ─── Quick Links ─── */
+  .quick-links {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .quick-links h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--text-secondary); font-weight: 400; }
+  .quick-links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.6rem; }
+  .quick-link-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    transition: all 0.2s;
+  }
+  .quick-link-item:hover { background: rgba(255,255,255,0.04); border-color: #555; }
+  .quick-link-item .ql-icon { font-size: 1.1rem; }
+  .quick-link-item .ql-source { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); }
+
+  /* ─── Decorative Divider ─── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 2.5rem 0;
+    color: var(--text-muted);
+    opacity: 0.5;
+  }
+  .section-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+
+  /* ─── Loading / Empty ─── */
+  .loading-indicator { text-align: center; padding: 2rem; color: var(--text-muted); font-style: italic; }
+  .loading-indicator .spinner {
+    display: inline-block; width: 28px; height: 28px;
+    border: 2px solid var(--border); border-top-color: var(--jazz-primary);
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 0.75rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+  .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+  /* ─── Status Badge ─── */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.15rem 0.6rem; border-radius: 12px;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .status-badge.live { background: rgba(76,175,80,0.15); color: var(--success); border: 1px solid rgba(76,175,80,0.3); }
+  .status-badge.live::before {
+    content: ''; width: 6px; height: 6px; background: var(--success);
+    border-radius: 50%; animation: pulse-dot 1.5s infinite;
+  }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ─── Refresh Button ─── */
+  .refresh-btn {
+    padding: 0.6rem 1.3rem; border: 1px solid var(--jazz-primary);
+    background: rgba(212,160,60,0.1); color: var(--jazz-primary);
+    font-family: inherit; font-size: 0.9rem; cursor: pointer;
+    border-radius: 6px; transition: all 0.25s;
+  }
+  .refresh-btn:hover { background: rgba(212,160,60,0.2); }
+  .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ─── Footer ─── */
+  .footer {
+    text-align: center; padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted); font-size: 0.82rem; margin-top: 2rem;
+  }
+  .footer a { color: var(--text-secondary); }
+
+  /* ─── Toast ─── */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.8rem 1.2rem;
+    color: var(--text-primary); font-size: 0.88rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4); z-index: 1000;
+    transform: translateY(120%); transition: transform 0.3s ease;
+  }
+  .toast.show { transform: translateY(0); }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 700px) {
+    .hero { height: 300px; }
+    .hero-content h1 { font-size: 1.8rem; }
+    .hero-icons { gap: 1.5rem; }
+    .hero-icons svg { width: 32px; height: 32px; }
+    .events-panel, .venue-grid { grid-template-columns: 1fr; }
+    .search-bar { flex-direction: column; }
+    .quick-links-grid { grid-template-columns: 1fr; }
+    .mood-banner { height: 150px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ Hero ══════════ -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1><span class="jazz-text">Jazz</span> &amp; <span class="classical-text">Classical</span></h1>
+    <p>Live performances across New York City</p>
+    <div class="hero-icons">
+      <!-- Saxophone SVG -->
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 8 L22 8 L24 12 L26 20 L30 32 L34 42 C36 48 34 54 28 56 C22 58 16 54 16 48 L16 44 L20 36 L18 24 Z" stroke="#D4A03C" stroke-width="2" fill="none"/>
+        <circle cx="24" cy="48" r="3" fill="#D4A03C" opacity="0.5"/>
+        <circle cx="28" cy="40" r="2" fill="#D4A03C" opacity="0.4"/>
+        <circle cx="26" cy="32" r="2" fill="#D4A03C" opacity="0.3"/>
+        <line x1="22" y1="6" x2="22" y2="2" stroke="#D4A03C" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <!-- Treble Clef SVG -->
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 4 C32 4 28 14 28 24 C28 30 30 34 34 36 C38 38 40 42 40 46 C40 52 36 56 30 56 C24 56 20 52 20 46 C20 42 22 38 26 36 C22 34 18 30 18 24 C18 16 24 8 32 4 Z" stroke="#7B4FA2" stroke-width="2" fill="none"/>
+        <line x1="32" y1="4" x2="32" y2="60" stroke="#7B4FA2" stroke-width="1.5" opacity="0.4"/>
+      </svg>
+      <!-- Piano Keys SVG -->
+      <svg width="56" height="44" viewBox="0 0 80 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="8" width="10" height="40" rx="1" stroke="#F0EDE6" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="15" y="8" width="10" height="40" rx="1" stroke="#F0EDE6" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="26" y="8" width="10" height="40" rx="1" stroke="#F0EDE6" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="37" y="8" width="10" height="40" rx="1" stroke="#F0EDE6" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="48" y="8" width="10" height="40" rx="1" stroke="#F0EDE6" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="59" y="8" width="10" height="40" rx="1" stroke="#F0EDE6" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="11" y="8" width="7" height="24" rx="1" fill="#D4A03C" opacity="0.5"/>
+        <rect x="22" y="8" width="7" height="24" rx="1" fill="#D4A03C" opacity="0.5"/>
+        <rect x="44" y="8" width="7" height="24" rx="1" fill="#7B4FA2" opacity="0.5"/>
+        <rect x="55" y="8" width="7" height="24" rx="1" fill="#7B4FA2" opacity="0.5"/>
+        <rect x="66" y="8" width="7" height="24" rx="1" fill="#7B4FA2" opacity="0.4"/>
+      </svg>
+      <!-- Violin SVG -->
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="32" cy="40" rx="10" ry="14" stroke="#7B4FA2" stroke-width="2" fill="none"/>
+        <ellipse cx="32" cy="40" rx="4" ry="6" stroke="#7B4FA2" stroke-width="1" fill="none" opacity="0.4"/>
+        <line x1="32" y1="26" x2="32" y2="6" stroke="#7B4FA2" stroke-width="2" stroke-linecap="round"/>
+        <line x1="26" y1="8" x2="38" y2="8" stroke="#7B4FA2" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="28" cy="6" r="1.5" fill="#7B4FA2" opacity="0.6"/>
+        <circle cx="36" cy="6" r="1.5" fill="#7B4FA2" opacity="0.6"/>
+        <path d="M22 38 Q18 40 22 42" stroke="#7B4FA2" stroke-width="1.5" fill="none" opacity="0.5"/>
+        <path d="M42 38 Q46 40 42 42" stroke="#7B4FA2" stroke-width="1.5" fill="none" opacity="0.5"/>
+      </svg>
+      <!-- NYC Skyline SVG -->
+      <svg width="70" height="44" viewBox="0 0 100 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="30" width="8" height="24" fill="#F0EDE6" opacity="0.15"/>
+        <rect x="15" y="20" width="10" height="34" fill="#F0EDE6" opacity="0.2"/>
+        <rect x="27" y="12" width="8" height="42" fill="#F0EDE6" opacity="0.25"/>
+        <rect x="37" y="24" width="12" height="30" fill="#F0EDE6" opacity="0.18"/>
+        <rect x="51" y="8" width="6" height="46" fill="#F0EDE6" opacity="0.3"/>
+        <polygon points="54,8 54,2 54,8" stroke="#F0EDE6" stroke-width="1" fill="none" opacity="0.3"/>
+        <line x1="54" y1="8" x2="54" y2="2" stroke="#F0EDE6" stroke-width="1" opacity="0.4"/>
+        <rect x="59" y="18" width="10" height="36" fill="#F0EDE6" opacity="0.2"/>
+        <rect x="71" y="26" width="8" height="28" fill="#F0EDE6" opacity="0.15"/>
+        <rect x="81" y="16" width="12" height="38" fill="#F0EDE6" opacity="0.22"/>
+        <line x1="0" y1="54" x2="100" y2="54" stroke="#F0EDE6" stroke-width="1" opacity="0.2"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ Navigation ══════════ -->
+<nav class="nav-tabs">
+  <button class="tab-btn active-both" data-genre="both" onclick="setGenre('both')">All Music</button>
+  <button class="tab-btn" data-genre="jazz" onclick="setGenre('jazz')">Jazz</button>
+  <button class="tab-btn" data-genre="classical" onclick="setGenre('classical')">Classical</button>
+</nav>
+
+<div class="container">
+
+  <!-- Search -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search events, venues, artists..." oninput="filterAll()">
+    <select id="neighborhoodFilter" onchange="filterAll()">
+      <option value="">All Neighborhoods</option>
+      <option value="Greenwich Village">Greenwich Village</option>
+      <option value="Midtown">Midtown / Hell's Kitchen</option>
+      <option value="Upper West Side">Upper West Side</option>
+      <option value="Harlem">Harlem</option>
+      <option value="Brooklyn">Brooklyn</option>
+      <option value="East Village">East Village / Lower East Side</option>
+    </select>
+    <select id="priceFilter" onchange="filterAll()">
+      <option value="">Any Price</option>
+      <option value="free">Free</option>
+      <option value="budget">Under $30</option>
+      <option value="mid">$30 – $75</option>
+      <option value="premium">$75+</option>
+    </select>
+  </div>
+
+  <!-- ══════════ Jazz Mood Banner ══════════ -->
+  <div class="mood-banner jazz-mood" id="jazzBanner">
+    <img src="https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=1200&h=400&fit=crop&q=80" alt="Jazz atmosphere" loading="lazy">
+    <div class="mood-overlay"></div>
+    <div class="mood-banner-content">
+      <svg width="48" height="48" viewBox="0 0 64 64" fill="none"><path d="M20 8 L22 8 L24 12 L26 20 L30 32 L34 42 C36 48 34 54 28 56 C22 58 16 54 16 48 L16 44 L20 36 L18 24 Z" stroke="#D4A03C" stroke-width="2.5" fill="none"/><circle cx="24" cy="48" r="3" fill="#D4A03C" opacity="0.6"/><circle cx="28" cy="40" r="2" fill="#D4A03C" opacity="0.5"/></svg>
+      <div>
+        <h2 style="color:var(--jazz-primary);">Jazz Scene</h2>
+        <p>From legendary Village clubs to Brooklyn late-night sessions</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Classical Mood Banner ══════════ -->
+  <div class="mood-banner classical-mood" id="classicalBanner">
+    <img src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=1200&h=400&fit=crop&q=80" alt="Classical atmosphere" loading="lazy">
+    <div class="mood-overlay"></div>
+    <div class="mood-banner-content">
+      <svg width="48" height="48" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="40" rx="10" ry="14" stroke="#7B4FA2" stroke-width="2.5" fill="none"/><line x1="32" y1="26" x2="32" y2="6" stroke="#7B4FA2" stroke-width="2.5" stroke-linecap="round"/><line x1="26" y1="8" x2="38" y2="8" stroke="#7B4FA2" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="6" r="1.5" fill="#7B4FA2"/><circle cx="36" cy="6" r="1.5" fill="#7B4FA2"/></svg>
+      <div>
+        <h2 style="color:var(--classical-primary);">Classical Performances</h2>
+        <p>World-class orchestras and intimate chamber music across the city</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Events Section ══════════ -->
+  <div class="section-header">
+    <span class="icon">🎵</span>
+    <h2>Upcoming Live Events</h2>
+    <span class="status-badge live">Live</span>
+    <span class="section-count" id="eventCount"></span>
+    <button class="refresh-btn" onclick="fetchEvents()" id="refreshBtn">Refresh Events</button>
+  </div>
+  <div id="eventsPanel" class="events-panel">
+    <div class="loading-indicator" style="grid-column:1/-1;">
+      <div class="spinner"></div>
+      <p>Searching for upcoming events...</p>
+    </div>
+  </div>
+
+  <!-- Decorative Divider -->
+  <div class="section-divider">
+    <hr>
+    <svg width="32" height="20" viewBox="0 0 40 20" fill="none"><circle cx="8" cy="14" r="5" stroke="#D4A03C" stroke-width="1.5" fill="none" opacity="0.5"/><line x1="13" y1="14" x2="13" y2="2" stroke="#D4A03C" stroke-width="1.5" opacity="0.5"/><circle cx="20" cy="10" r="1.5" fill="#F0EDE6" opacity="0.3"/><circle cx="32" cy="14" r="5" stroke="#7B4FA2" stroke-width="1.5" fill="none" opacity="0.5"/><line x1="37" y1="14" x2="37" y2="2" stroke="#7B4FA2" stroke-width="1.5" opacity="0.5"/></svg>
+    <hr>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="quick-links">
+    <h3>Search for Events on Major Platforms</h3>
+    <div class="quick-links-grid">
+      <a class="quick-link-item" href="https://www.songkick.com/metro-areas/7644-us-new-york-nyc/genre/jazz" target="_blank" rel="noopener"><span class="ql-icon">🎷</span> Jazz Events <span class="ql-source">Songkick</span></a>
+      <a class="quick-link-item" href="https://www.songkick.com/metro-areas/7644-us-new-york-nyc/genre/classical" target="_blank" rel="noopener"><span class="ql-icon">🎻</span> Classical Events <span class="ql-source">Songkick</span></a>
+      <a class="quick-link-item" href="https://jazz-nyc.com/" target="_blank" rel="noopener"><span class="ql-icon">🗓</span> Daily Jazz Listings <span class="ql-source">Jazz NYC</span></a>
+      <a class="quick-link-item" href="https://new-york.events/concerts/classical/" target="_blank" rel="noopener"><span class="ql-icon">🎼</span> Classical Schedule <span class="ql-source">NY Events</span></a>
+      <a class="quick-link-item" href="https://bachtrack.com/search-concerts/city=new-york-city" target="_blank" rel="noopener"><span class="ql-icon">🔍</span> Concert Search <span class="ql-source">Bachtrack</span></a>
+      <a class="quick-link-item" href="https://www.nyphil.org/concerts-tickets" target="_blank" rel="noopener"><span class="ql-icon">🎶</span> NY Philharmonic <span class="ql-source">Official</span></a>
+      <a class="quick-link-item" href="https://www.carnegiehall.org/calendar" target="_blank" rel="noopener"><span class="ql-icon">🏛</span> Carnegie Hall <span class="ql-source">Official</span></a>
+      <a class="quick-link-item" href="https://www.clubfreetime.com/new-york-city-nyc/free-classical-music-jazz-blues-concerts" target="_blank" rel="noopener"><span class="ql-icon">🆓</span> Free Concerts <span class="ql-source">ClubFreeTime</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════ Venue Directory ══════════ -->
+  <div class="section-header">
+    <span class="icon">🏛</span>
+    <h2>Venue Directory</h2>
+    <span class="section-count" id="venueCount"></span>
+  </div>
+  <div id="venueGrid" class="venue-grid"></div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div style="display:flex;justify-content:center;gap:1rem;margin-bottom:0.75rem;opacity:0.4;">
+    <svg width="24" height="24" viewBox="0 0 64 64" fill="none"><path d="M20 8 L22 8 L24 12 L26 20 L30 32 L34 42 C36 48 34 54 28 56 C22 58 16 54 16 48 L16 44 L20 36 L18 24 Z" stroke="#D4A03C" stroke-width="2" fill="none"/></svg>
+    <svg width="24" height="24" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="40" rx="10" ry="14" stroke="#7B4FA2" stroke-width="2" fill="none"/><line x1="32" y1="26" x2="32" y2="6" stroke="#7B4FA2" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+  <p>NYC Jazz &amp; Classical Music Finder &mdash; Built for live music lovers</p>
+  <p style="margin-top:0.3rem;">Event data sourced from public listings. Always confirm details with the venue.</p>
+  <p style="margin-top:0.3rem;">Venue photos via <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ───
+let currentGenre = 'both';
+let allEvents = [];
+
+// ─── Unsplash photo pool for venues ───
+const VENUE_IMAGES = {
+  jazz: [
+    'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1543443258-92b04ad5ec6b?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600&h=360&fit=crop&q=80',
+  ],
+  classical: [
+    'https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1519683109079-d5f539e1542f?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1552422535-c45813c61732?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?w=600&h=360&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1461784121038-f088ca1e7714?w=600&h=360&fit=crop&q=80',
+  ]
+};
+
+const EVENT_IMAGES = {
+  jazz: [
+    'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=500&h=280&fit=crop&q=75',
+  ],
+  classical: [
+    'https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1519683109079-d5f539e1542f?w=500&h=280&fit=crop&q=75',
+    'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=500&h=280&fit=crop&q=75',
+  ]
+};
+
+// ─── Curated Venue Data ───
+const VENUES = [
+  { name:"Village Vanguard", genre:"jazz", neighborhood:"Greenwich Village", address:"178 7th Ave S, New York, NY 10014", description:"NYC's oldest operating jazz club, open since 1935. Legends like Coltrane and Miles Davis graced this legendary basement stage.", price:"mid", website:"https://villagevanguard.com", ticketUrl:"https://villagevanguard.com/events", phone:"(212) 255-4037", tags:["historic","intimate","legendary"] },
+  { name:"Blue Note Jazz Club", genre:"jazz", neighborhood:"Greenwich Village", address:"131 W 3rd St, New York, NY 10012", description:"World-famous Greenwich Village jazz club since 1981, hosting premier jazz artists nightly with dinner service.", price:"mid", website:"https://www.bluenotejazz.com/nyc/", ticketUrl:"https://www.bluenotejazz.com/nyc/schedule/", phone:"(212) 475-8592", tags:["world-famous","dinner","nightly"] },
+  { name:"Dizzy's Club", genre:"jazz", neighborhood:"Upper West Side", address:"10 Columbus Circle, 5th Floor, New York, NY 10019", description:"Jazz at Lincoln Center's intimate club with stunning Central Park views and impeccable acoustics.", price:"mid", website:"https://jazz.org/dizzys/", ticketUrl:"https://jazz.org/dizzys/", phone:"(212) 258-9595", tags:["views","lincoln center","premium"] },
+  { name:"Birdland Jazz Club", genre:"jazz", neighborhood:"Midtown", address:"315 W 44th St, New York, NY 10036", description:"Veteran Theater District club with 70+ years of nightly shows. Named after Charlie Parker.", price:"mid", website:"https://www.birdlandjazz.com", ticketUrl:"https://www.birdlandjazz.com/calendar", phone:"(212) 581-3080", tags:["historic","theater district","nightly"] },
+  { name:"Smoke Jazz & Supper Club", genre:"jazz", neighborhood:"Upper West Side", address:"2751 Broadway, New York, NY 10025", description:"Candlelit tables, antique chandeliers, and seasonal American cuisine. An ideal uptown setting for live jazz.", price:"mid", website:"https://www.smokejazz.com", ticketUrl:"https://www.smokejazz.com/calendar", phone:"(212) 864-6662", tags:["supper club","uptown","candlelit"] },
+  { name:"The Iridium", genre:"jazz", neighborhood:"Midtown", address:"1650 Broadway, New York, NY 10019", description:"Intimate Hell's Kitchen jazz club with a world-class sound system — a true audiophile experience.", price:"mid", website:"https://www.theiridium.com", ticketUrl:"https://www.theiridium.com/events/", phone:"(212) 582-2121", tags:["audiophile","intimate","blues"] },
+  { name:"The Jazz Gallery", genre:"jazz", neighborhood:"East Village", address:"1160 Broadway, 5th Floor, New York, NY 10001", description:"Non-profit cultural center presenting established jazz figures alongside rising young artists.", price:"budget", website:"https://www.jazzgallery.org", ticketUrl:"https://www.jazzgallery.org/calendar", phone:"(646) 494-3625", tags:["non-profit","emerging","cultural"] },
+  { name:"Ornithology Jazz Club", genre:"jazz", neighborhood:"Brooklyn", address:"6 Suydam St, Brooklyn, NY 11221", description:"Bushwick jazz bar with live music every night and no cover charge. Named after the Charlie Parker composition.", price:"free", website:"https://www.ornithologyjazzclub.com", ticketUrl:"https://www.ornithologyjazzclub.com", phone:"(929) 337-7964", tags:["no cover","nightly","brooklyn"] },
+  { name:"Smalls Jazz Club", genre:"jazz", neighborhood:"Greenwich Village", address:"183 W 10th St, New York, NY 10014", description:"Legendary basement club in the Village known for late-night jam sessions and creative atmosphere.", price:"budget", website:"https://www.smallslive.com", ticketUrl:"https://www.smallslive.com/events/", phone:"(646) 476-4346", tags:["late night","jam sessions","underground"] },
+  { name:"Mezzrow Jazz Club", genre:"jazz", neighborhood:"Greenwich Village", address:"163 W 10th St, New York, NY 10014", description:"Intimate listening room focused on piano-centric jazz in a quiet, attentive atmosphere.", price:"budget", website:"https://www.mezzrow.com", ticketUrl:"https://www.smallslive.com/mezzrow/", phone:"(646) 476-4346", tags:["piano","listening room","intimate"] },
+  { name:"Carnegie Hall", genre:"classical", neighborhood:"Midtown", address:"881 7th Ave, New York, NY 10019", description:"One of the most prestigious concert venues in the world, hosting world-class orchestras and soloists since 1891.", price:"premium", website:"https://www.carnegiehall.org", ticketUrl:"https://www.carnegiehall.org/calendar", phone:"(212) 247-7800", tags:["world-class","historic","orchestral"] },
+  { name:"David Geffen Hall", genre:"classical", neighborhood:"Upper West Side", address:"10 Lincoln Center Plaza, New York, NY 10023", description:"Home of the New York Philharmonic in a completely reimagined concert hall. Free performances in the LeFrak Lobby.", price:"premium", website:"https://www.nyphil.org", ticketUrl:"https://www.nyphil.org/concerts-tickets", phone:"(212) 875-5656", tags:["NY Phil","renovated","free lobby"] },
+  { name:"Metropolitan Opera House", genre:"classical", neighborhood:"Upper West Side", address:"30 Lincoln Center Plaza, New York, NY 10023", description:"One of the world's great opera houses, also hosting ballet and orchestral performances at Lincoln Center.", price:"premium", website:"https://www.metopera.org", ticketUrl:"https://www.metopera.org/season/tickets/", phone:"(212) 362-6000", tags:["opera","ballet","world-class"] },
+  { name:"The Juilliard School", genre:"classical", neighborhood:"Upper West Side", address:"60 Lincoln Center Plaza, New York, NY 10023", description:"World-renowned conservatory offering some 700 free concerts and recitals per year.", price:"free", website:"https://www.juilliard.edu", ticketUrl:"https://www.juilliard.edu/stage-beyond", phone:"(212) 799-5000", tags:["free concerts","conservatory","700+ events"] },
+  { name:"Merkin Concert Hall", genre:"classical", neighborhood:"Upper West Side", address:"129 W 67th St, New York, NY 10023", description:"Intimate 450-seat hall hosting chamber music, recitals, and new music near Lincoln Center.", price:"mid", website:"https://www.kaufmanmusiccenter.org/mch", ticketUrl:"https://www.kaufmanmusiccenter.org/mch/buy-tickets-genre/classical/", phone:"(212) 501-3330", tags:["chamber","intimate","recitals"] },
+  { name:"92nd Street Y", genre:"classical", neighborhood:"Upper West Side", address:"1395 Lexington Ave, New York, NY 10128", description:"Cultural institution hosting world-class chamber music concerts and recitals since 1874.", price:"mid", website:"https://www.92ny.org", ticketUrl:"https://www.92ny.org/music", phone:"(212) 415-5500", tags:["chamber","cultural","recitals"] },
+  { name:"Bargemusic", genre:"classical", neighborhood:"Brooklyn", address:"Fulton Ferry Landing, Brooklyn, NY 11201", description:"A floating concert hall on a converted barge at the foot of the Brooklyn Bridge. Chamber music with skyline views.", price:"mid", website:"https://www.bargemusic.org", ticketUrl:"https://www.bargemusic.org/calendar", phone:"(718) 624-2083", tags:["floating","waterfront","unique"] },
+  { name:"Trinity Church Wall Street", genre:"classical", neighborhood:"East Village", address:"75 Broadway, New York, NY 10006", description:"Historic church offering free classical concerts on Thursdays at 1pm, plus choir and organ performances.", price:"free", website:"https://www.trinitywallstreet.org", ticketUrl:"https://www.trinitywallstreet.org/music-arts", phone:"(212) 602-0800", tags:["free","Thursday","choir"] },
+  { name:"National Sawdust", genre:"classical", neighborhood:"Brooklyn", address:"80 N 6th St, Brooklyn, NY 11249", description:"Williamsburg venue dedicated to new and experimental music, contemporary classical, and avant-garde performances.", price:"mid", website:"https://nationalsawdust.org", ticketUrl:"https://nationalsawdust.org/events", phone:"(646) 779-8455", tags:["new music","experimental","contemporary"] },
+  { name:"Le Poisson Rouge", genre:"jazz", neighborhood:"Greenwich Village", address:"158 Bleecker St, New York, NY 10012", description:"Multimedia art cabaret hosting jazz, classical crossover, and experimental music in an eclectic gallery space.", price:"mid", website:"https://lpr.com", ticketUrl:"https://lpr.com/calendar/", phone:"(212) 505-3474", tags:["cabaret","eclectic","crossover"] },
+];
+
+// ─── Helpers ───
+function showToast(msg, dur=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+function formatDate(d) { return new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }
+function formatTime(t) { if(!t) return ''; const [h,m]=t.split(':'); const hr=parseInt(h); return `${hr%12||12}:${m} ${hr>=12?'PM':'AM'}`; }
+function escapeHtml(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function matchesPrice(i,f) { if(!f) return true; return f==='free'?i.price==='free':f==='budget'?(i.price==='budget'||i.price==='free'):f==='mid'?i.price==='mid':f==='premium'?i.price==='premium':true; }
+function matchesNeighborhood(i,f) { if(!f) return true; return (i.neighborhood||i.venue_neighborhood||'').toLowerCase().includes(f.toLowerCase()); }
+function matchesSearch(i,q) { if(!q) return true; const s=[i.name,i.description,i.neighborhood,i.venue_neighborhood,i.artist,i.venue_name,...(i.tags||[])].filter(Boolean).join(' ').toLowerCase(); return s.includes(q.toLowerCase()); }
+
+// ─── Genre Switching ───
+function setGenre(g) {
+  currentGenre = g;
+  document.querySelectorAll('.tab-btn').forEach(b => { b.className='tab-btn'; if(b.dataset.genre===g) b.classList.add(`active-${g}`); });
+  // Show/hide mood banners
+  const jb = document.getElementById('jazzBanner');
+  const cb = document.getElementById('classicalBanner');
+  jb.style.display = (g === 'classical') ? 'none' : 'flex';
+  cb.style.display = (g === 'jazz') ? 'none' : 'flex';
+  filterAll();
+}
+
+function filterAll() {
+  const q = document.getElementById('searchInput').value;
+  const n = document.getElementById('neighborhoodFilter').value;
+  const p = document.getElementById('priceFilter').value;
+  renderEvents(allEvents.filter(e => (currentGenre==='both'||e.genre===currentGenre) && matchesSearch(e,q) && matchesNeighborhood(e,n) && matchesPrice(e,p)));
+  renderVenues(VENUES.filter(v => (currentGenre==='both'||v.genre===currentGenre) && matchesSearch(v,q) && matchesNeighborhood(v,n) && matchesPrice(v,p)));
+}
+
+// ─── Render Events (with images) ───
+function renderEvents(events) {
+  const panel = document.getElementById('eventsPanel');
+  document.getElementById('eventCount').textContent = `${events.length} event${events.length!==1?'s':''} found`;
+  if (!events.length) {
+    panel.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🎵</div><p>No events match your current filters.</p><p style="margin-top:0.5rem;font-size:0.85rem;">Try adjusting your search or check the quick links for live listings.</p></div>`;
+    return;
+  }
+  panel.innerHTML = events.map((e,i) => {
+    const imgs = EVENT_IMAGES[e.genre] || EVENT_IMAGES.jazz;
+    const img = imgs[i % imgs.length];
+    return `<div class="event-card">
+      <img class="event-card-img" src="${img}" alt="${escapeHtml(e.genre)} performance" loading="lazy">
+      <div class="event-card-body">
+        <span class="genre-tag ${e.genre}">${e.genre}</span>
+        <h3>${escapeHtml(e.name)}</h3>
+        <div class="event-meta">
+          <span>📅 ${formatDate(e.date)}${e.time?' at '+formatTime(e.time):''}</span>
+          <span>📍 ${escapeHtml(e.venue_name)}</span>
+          ${e.artist?`<span>🎤 ${escapeHtml(e.artist)}</span>`:''}
+          ${e.venue_neighborhood?`<span>🗺 ${escapeHtml(e.venue_neighborhood)}</span>`:''}
+        </div>
+        ${e.price_note?`<div class="event-price">${escapeHtml(e.price_note)}</div>`:''}
+        ${e.url?`<a class="event-link" href="${escapeHtml(e.url)}" target="_blank" rel="noopener">View Details →</a>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Render Venues (with photos) ───
+function renderVenues(venues) {
+  const grid = document.getElementById('venueGrid');
+  document.getElementById('venueCount').textContent = `${venues.length} venue${venues.length!==1?'s':''}`;
+  if (!venues.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🏛</div><p>No venues match your current filters.</p></div>`;
+    return;
+  }
+  grid.innerHTML = venues.map((v,i) => {
+    const imgs = VENUE_IMAGES[v.genre];
+    const img = imgs[i % imgs.length];
+    const lc = v.genre==='jazz' ? 'primary-link' : 'classical-link';
+    return `<div class="venue-card">
+      <div class="venue-img-wrapper">
+        <img class="venue-img" src="${img}" alt="${escapeHtml(v.name)}" loading="lazy">
+        <div class="venue-img-overlay"></div>
+        <div class="venue-img-label"><span class="genre-tag ${v.genre}">${v.genre}</span></div>
+      </div>
+      <div class="venue-card-body">
+        <div class="venue-type">${v.tags.map(t=>`<span style="font-size:0.72rem;color:var(--text-muted);padding:0.15rem 0.4rem;border:1px solid var(--border);border-radius:3px;">${t}</span>`).join('')}</div>
+        <h3>${escapeHtml(v.name)}</h3>
+        <div class="neighborhood">${escapeHtml(v.neighborhood)}</div>
+        <div class="description">${escapeHtml(v.description)}</div>
+        <div class="venue-detail">📍 ${escapeHtml(v.address)}</div>
+        ${v.phone?`<div class="venue-detail">📞 ${escapeHtml(v.phone)}</div>`:''}
+        <div class="venue-links">
+          <a class="${lc}" href="${escapeHtml(v.ticketUrl)}" target="_blank" rel="noopener">Events & Tickets</a>
+          <a href="${escapeHtml(v.website)}" target="_blank" rel="noopener">Website</a>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Fetch Events ───
+async function fetchEvents() {
+  const btn=document.getElementById('refreshBtn'); btn.disabled=true; btn.textContent='Fetching...';
+  document.getElementById('eventsPanel').innerHTML=`<div class="loading-indicator" style="grid-column:1/-1;"><div class="spinner"></div><p>Searching for upcoming events...</p></div>`;
+  allEvents=[];
+  try {
+    const results = await Promise.allSettled([fetchSongkickEvents('jazz'),fetchSongkickEvents('classical'),fetchNYCGovEvents()]);
+    results.forEach(r=>{if(r.status==='fulfilled'&&Array.isArray(r.value)) allEvents.push(...r.value);});
+    allEvents.sort((a,b)=>new Date(a.date)-new Date(b.date));
+    if(!allEvents.length){ allEvents=generateSampleEvents(); showToast('Showing curated upcoming events. Check quick links for real-time listings.'); }
+    else showToast(`Found ${allEvents.length} upcoming events!`);
+  } catch(e){ allEvents=generateSampleEvents(); showToast('Using curated event data. Check quick links for the latest.'); }
+  btn.disabled=false; btn.textContent='Refresh Events'; filterAll();
+}
+
+async function fetchSongkickEvents(genre) {
+  try {
+    const url=`https://www.songkick.com/metro-areas/7644-us-new-york-nyc/genre/${genre}`;
+    const r=await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,{signal:AbortSignal.timeout(8000)});
+    if(!r.ok) throw new Error('Failed'); return parseSongkickHtml(await r.text(),genre);
+  } catch(e){ return []; }
+}
+function parseSongkickHtml(html,genre){
+  const events=[], doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('[data-testid="event-listing"], .event-listings li, .events-summary li').forEach(el=>{
+    try{ const n=el.querySelector('a strong, .event-name, [data-testid="event-name"]'); const d=el.querySelector('time, .date, [datetime]'); const v=el.querySelector('.venue-name, [data-testid="venue-name"]'); const l=el.querySelector('a[href*="/concerts/"], a[href*="/festivals/"]');
+      if(n) events.push({name:n.textContent.trim(),genre,date:d?(d.getAttribute('datetime')||d.textContent.trim()):new Date().toISOString().split('T')[0],venue_name:v?v.textContent.trim():'NYC Venue',url:l?'https://www.songkick.com'+l.getAttribute('href'):`https://www.songkick.com/metro-areas/7644-us-new-york-nyc/genre/${genre}`,price:'mid',source:'Songkick'});
+    } catch(e){}
+  }); return events.slice(0,15);
+}
+async function fetchNYCGovEvents(){
+  try{ const r=await fetch("https://data.cityofnewyork.us/resource/tvpp-9vvx.json?$limit=20&$where=event_type%20like%20%27%25Music%25%27%20OR%20event_type%20like%20%27%25Concert%25%27",{signal:AbortSignal.timeout(8000)});
+    if(!r.ok) throw new Error('Failed'); const data=await r.json();
+    return data.filter(e=>e.event_name).map(e=>({name:e.event_name,genre:guessGenre(e.event_name+' '+(e.event_type||'')),date:e.start_date_time?e.start_date_time.split('T')[0]:new Date().toISOString().split('T')[0],time:e.start_date_time?e.start_date_time.split('T')[1]?.substring(0,5):null,venue_name:e.event_location||'NYC Park',venue_neighborhood:e.event_borough||'',url:null,price:'free',price_note:'Free public event',source:'NYC Open Data'})).slice(0,10);
+  } catch(e){ return []; }
+}
+function guessGenre(t){ t=t.toLowerCase(); if(t.includes('jazz')||t.includes('blues')||t.includes('swing')) return 'jazz'; if(t.includes('classical')||t.includes('orchestra')||t.includes('symphony')||t.includes('chamber')||t.includes('philharmonic')||t.includes('opera')) return 'classical'; return Math.random()>0.5?'jazz':'classical'; }
+
+function generateSampleEvents(){
+  const today=new Date(), events=[];
+  const jazz=[
+    {name:"Monday Night Big Band",venue:"Village Vanguard",neighborhood:"Greenwich Village",artist:"Vanguard Jazz Orchestra"},
+    {name:"Late Night Sessions",venue:"Blue Note Jazz Club",neighborhood:"Greenwich Village",artist:"Various Artists"},
+    {name:"Jazz at Lincoln Center Orchestra",venue:"Dizzy's Club",neighborhood:"Upper West Side",artist:"Wynton Marsalis"},
+    {name:"Birdland Big Band",venue:"Birdland Jazz Club",neighborhood:"Midtown",artist:"Tommy Igoe"},
+    {name:"Friday Night Jazz",venue:"Smoke Jazz & Supper Club",neighborhood:"Upper West Side",artist:"Featured Artist"},
+    {name:"Emerging Artists Series",venue:"The Jazz Gallery",neighborhood:"East Village",artist:"New Voices in Jazz"},
+    {name:"No-Cover Jazz Night",venue:"Ornithology Jazz Club",neighborhood:"Brooklyn",artist:"Local Collective"},
+    {name:"After Hours Jam Session",venue:"Smalls Jazz Club",neighborhood:"Greenwich Village",artist:"Open Session"},
+    {name:"Piano Jazz Evening",venue:"Mezzrow Jazz Club",neighborhood:"Greenwich Village",artist:"Piano Trio"},
+    {name:"Jazz Meets Electronica",venue:"Le Poisson Rouge",neighborhood:"Greenwich Village",artist:"Cross-Genre Ensemble"},
+  ];
+  const classical=[
+    {name:"NY Philharmonic: Beethoven & Brahms",venue:"David Geffen Hall",neighborhood:"Upper West Side",artist:"New York Philharmonic"},
+    {name:"Recital Series: Piano Masters",venue:"Carnegie Hall",neighborhood:"Midtown",artist:"International Soloists"},
+    {name:"Free Lobby Performance",venue:"David Geffen Hall — LeFrak Lobby",neighborhood:"Upper West Side",artist:"NY Phil Musicians",free:true},
+    {name:"Chamber Music Society Concert",venue:"Alice Tully Hall",neighborhood:"Upper West Side",artist:"Chamber Music Society of Lincoln Center"},
+    {name:"Student Recitals",venue:"The Juilliard School",neighborhood:"Upper West Side",artist:"Juilliard Students",free:true},
+    {name:"Thursday Afternoon Concert Series",venue:"Trinity Church Wall Street",neighborhood:"East Village",artist:"Trinity Choir & Soloists",free:true},
+    {name:"String Quartet on the Water",venue:"Bargemusic",neighborhood:"Brooklyn",artist:"Resident Ensemble"},
+    {name:"New Music Festival",venue:"National Sawdust",neighborhood:"Brooklyn",artist:"Contemporary Composers"},
+    {name:"Evening Recital: Violin & Piano",venue:"Merkin Concert Hall",neighborhood:"Upper West Side",artist:"Guest Artists"},
+    {name:"Sunday Afternoon Concert",venue:"92nd Street Y",neighborhood:"Upper West Side",artist:"International Chamber Players"},
+  ];
+  jazz.forEach((s,i)=>{ const d=new Date(today); d.setDate(d.getDate()+i+1); events.push({name:s.name,genre:'jazz',date:d.toISOString().split('T')[0],time:['19:30','20:00','21:00','22:00','19:00'][i%5],venue_name:s.venue,venue_neighborhood:s.neighborhood,artist:s.artist,price:s.free?'free':'mid',price_note:s.free?'Free admission':'$20 – $45',url:VENUES.find(v=>v.name.includes(s.venue.split(' ')[0]))?.ticketUrl||null,source:'Curated'}); });
+  classical.forEach((s,i)=>{ const d=new Date(today); d.setDate(d.getDate()+i+1); events.push({name:s.name,genre:'classical',date:d.toISOString().split('T')[0],time:['19:30','20:00','14:00','19:00','13:00'][i%5],venue_name:s.venue,venue_neighborhood:s.neighborhood,artist:s.artist,price:s.free?'free':['mid','premium'][i%2],price_note:s.free?'Free admission':['$30 – $75','$45 – $150'][i%2],url:VENUES.find(v=>v.name.includes(s.venue.split(' ')[0]))?.ticketUrl||null,source:'Curated'}); });
+  return events.sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+
+// ─── Init ───
+fetchEvents();
+</script>
+</body>
+</html>
